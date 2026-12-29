@@ -3,8 +3,9 @@
 from collections.abc import Mapping
 from typing import Any
 
-from task_runner.executor import TaskExecutor, simulate_action
+from task_runner.executor import TaskExecutor
 from task_runner.scheduler import Scheduler, TaskSchedule
+from task_runner.strategies import BackupStrategy, DeleteStrategy, SyncStrategy
 from task_runner.tasks import Task
 from task_runner.users import UserManager
 
@@ -25,8 +26,8 @@ def build_scheduler(config: Mapping[str, Any]) -> Scheduler:
     users = UserManager.from_dict(config["users"])
     schedule = TaskSchedule(Task.from_dict(task) for task in config["tasks"])
     handlers = {
-        "sync": simulate_action,
-        "backup": simulate_action,
-        "delete": simulate_action,
+        "sync": SyncStrategy(),
+        "backup": BackupStrategy(),
+        "delete": DeleteStrategy(),
     }
     return Scheduler(schedule, TaskExecutor(users, handlers))

@@ -2,7 +2,7 @@ import unittest
 from datetime import datetime
 from unittest.mock import Mock
 
-from task_runner.executor import ExecutionStatus, TaskExecutor, simulate_action
+from task_runner.executor import ExecutionStatus, TaskExecutor
 from task_runner.tasks import Task
 from task_runner.users import User, UserManager
 
@@ -91,11 +91,6 @@ class TaskExecutorTest(unittest.TestCase):
         handlers = {"sync": self.handler}
         TaskExecutor(UserManager([]), handlers).register("archive", Mock())
         self.assertEqual(list(handlers), ["sync"])
-
-    def test_simulate_action_logs_only_debug(self):
-        with self.assertLogs(LOGGER, level="DEBUG") as logs:
-            simulate_action(TASK)
-        self.assertEqual([r.levelname for r in logs.records], ["DEBUG"])
 
 
 if __name__ == "__main__":

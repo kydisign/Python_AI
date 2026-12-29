@@ -21,11 +21,6 @@ class ExecutionStatus(Enum):
     FAILED = "failed"
 
 
-def simulate_action(task: Task) -> None:
-    """Simulasikan action tanpa menyentuh file, proses, atau jaringan."""
-    logger.debug("Simulating %s on %s", task.action, task.target)
-
-
 class TaskExecutor:
     def __init__(
         self, users: UserManager, handlers: Mapping[str, ActionHandler]

@@ -90,6 +90,13 @@ class UserManager:
         self._refresh_period(user, now)
         user.executed += 1
 
+    def release_execution(self, name: str, now: datetime) -> None:
+        """Kembalikan kuota yang dipesan `record_execution` pada waktu `now`."""
+        user = self._users[name]
+        # Pesanan dari periode lama sudah hangus saat `executed` di-reset.
+        if user.period.start(now) == user.period_start:
+            user.executed -= 1
+
     @staticmethod
     def _refresh_period(user: User, now: datetime) -> None:
         start = user.period.start(now)

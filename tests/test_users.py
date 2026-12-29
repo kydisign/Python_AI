@@ -123,6 +123,25 @@ class UserManagerTest(unittest.TestCase):
         users.record_execution("alice", datetime(2026, 1, 2, 12, 0))
         self.assertEqual(users.get("alice").executed, 1)
 
+    def test_release_execution_restores_quota(self):
+        for period in ("daily", "weekly", "monthly", "never"):
+            with self.subTest(period=period):
+                users = exhausted(period, self.now)
+                users.release_execution("alice", self.now)
+                self.assertEqual(users.get("alice").executed, 0)
+                self.assertTrue(users.has_quota("alice", self.now))
+
+    def test_release_execution_from_old_period_is_ignored(self):
+        users = exhausted("daily", datetime(2026, 1, 1, 23, 59))
+        users.record_execution("alice", datetime(2026, 1, 2, 0, 0))
+        users.release_execution("alice", datetime(2026, 1, 1, 23, 59))
+        self.assertEqual(users.get("alice").executed, 1)
+        self.assertFalse(users.has_quota("alice", datetime(2026, 1, 2, 0, 0)))
+
+    def test_release_execution_unknown_user(self):
+        with self.assertRaises(KeyError):
+            UserManager([]).release_execution("mallory", self.now)
+
     def test_users_reset_independently(self):
         users = UserManager.from_dict(
             {
